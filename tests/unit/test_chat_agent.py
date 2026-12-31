@@ -13,7 +13,7 @@ def build(router: str, reply: str = "12 días"):
 
 
 def test_search_true_uses_context_and_returns_sources():
-    agent, chat = build('{"search": true}')
+    agent, chat = build('{"small_talk": false}')
     result = agent.answer("¿Cuántos días de vacaciones?")
     assert result.text == "12 días"
     assert result.sources == ["vacaciones.md"]
@@ -22,7 +22,7 @@ def test_search_true_uses_context_and_returns_sources():
 
 
 def test_search_false_skips_the_database():
-    agent, chat = build('{"search": false}', reply="Hola")
+    agent, chat = build('{"small_talk": true}', reply="Hola")
     result = agent.answer("hola")
     assert result.sources == []
     assert "CONTEXT" not in chat.calls[-1][0][-1]["content"]
@@ -31,3 +31,9 @@ def test_search_false_skips_the_database():
 def test_bad_router_json_falls_back_to_search():
     agent, _ = build("not json at all")
     assert agent.answer("pregunta").sources == ["vacaciones.md"]
+
+
+def test_low_score_chunks_are_ignored():
+    repo = FakeRepo([ScoredChunk("x.md", "ruido", 0.4), ScoredChunk("v.md", "útil", 0.8)])
+    searcher = SearchAgent(FakeEmbedder(), repo, top_k=4, min_score=0.6)
+    assert [h.source for h in searcher.search("q")] == ["v.md"]

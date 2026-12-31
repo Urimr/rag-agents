@@ -9,9 +9,9 @@ from .search_agent import SearchAgent
 log = logging.getLogger(__name__)
 
 ROUTER_PROMPT = (
-    "Decide if the question needs the knowledge base documents. "
-    'Reply JSON only: {"search": true} or {"search": false}. '
-    "Greetings and small talk do not need them."
+    "Is the message ONLY a greeting, thanks or small talk (no real question)? "
+    'Reply JSON only: {"small_talk": true} or {"small_talk": false}. '
+    "Any question about facts, policies, rules or data is NOT small talk."
 )
 
 ANSWER_PROMPT = (
@@ -51,7 +51,7 @@ class ChatAgent:
         ]
         raw = self._model.chat(messages, json_mode=True)
         try:
-            return bool(json.loads(raw).get("search", True))
+            return not bool(json.loads(raw).get("small_talk", False))
         except (ValueError, AttributeError):
             log.warning("router gave invalid JSON, searching anyway")
             return True  # small models fail sometimes: searching is the safe default

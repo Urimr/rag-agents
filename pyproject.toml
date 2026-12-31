@@ -28,6 +28,7 @@ packages = ["src/rag_agents"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not integration'"
 pythonpath = ["src", "tests"]
 markers = ["integration: needs a running PostgreSQL (make up)"]
 

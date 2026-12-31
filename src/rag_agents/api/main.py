@@ -40,7 +40,9 @@ def create_app(chat_agent: ChatAgent | None = None) -> FastAPI:
         setup_logging(settings.log_level)
         pool = create_pool(settings.database_url, settings.db_pool_max)
         repo = PgVectorRepository(pool)
-        searcher = SearchAgent(build_embedder(settings), repo, settings.top_k)
+        searcher = SearchAgent(
+            build_embedder(settings), repo, settings.top_k, settings.min_score
+        )
         app.state.chat_agent = ChatAgent(build_chat_model(settings), searcher)
         app.state.repo = repo
         yield

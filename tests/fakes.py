@@ -27,7 +27,7 @@ class FakeRepo:
 class FakeChat:
     """Returns `router` for json calls and `reply` for normal calls. Records every call."""
 
-    def __init__(self, router: str = '{"search": true}', reply: str = "ok") -> None:
+    def __init__(self, router: str = '{"small_talk": false}', reply: str = "ok") -> None:
         self.router = router
         self.reply = reply
         self.calls: list[tuple[list, bool]] = []

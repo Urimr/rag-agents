@@ -2,7 +2,6 @@
 import pytest
 
 from rag_agents.adapters.db.pgvector_repo import PgVectorRepository, create_pool
-from rag_agents.config import get_settings
 from rag_agents.domain.models import Chunk
 
 pytestmark = pytest.mark.integration
@@ -13,8 +12,8 @@ def vec(first: float) -> list[float]:
 
 
 @pytest.fixture
-def repo():
-    pool = create_pool(get_settings().database_url, max_size=2)
+def repo(test_database_url):
+    pool = create_pool(test_database_url, max_size=2)
     repo = PgVectorRepository(pool)
     repo.replace_all([])
     yield repo

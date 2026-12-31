@@ -16,12 +16,13 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["ollama", "anthropic"] = "ollama"
     ollama_host: str = "http://127.0.0.1:11434"
-    ollama_chat_model: str = "qwen2.5:7b"
+    ollama_chat_model: str = "llama3.2:3b"
     ollama_embed_model: str = "nomic-embed-text"
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-sonnet-4-5"
 
     top_k: int = Field(4, ge=1, le=20)
+    min_score: float = Field(0.6, ge=0, le=1)  # chunks less similar than this are ignored
     chunk_size: int = Field(800, ge=100)
     chunk_overlap: int = Field(100, ge=0)
     docs_dir: Path = Path("docs")
